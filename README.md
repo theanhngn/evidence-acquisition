@@ -25,19 +25,6 @@ The hint agrees with remote-only status 85% of the time in training. Test on 4,0
 
 Perfect proof recognition, known acquisition labels and the reward for abstention are modeling choices. This simulation evaluates a single lookup decision. It does not measure language-model reasoning or production performance.
 
-## Reproduce on CPU
-
-From the repository root with Python 3.12 in a fresh virtual environment:
-
-```bash
-python -m pip install -r requirements.txt
-python -m unittest
-python study.py
-python report.py
-```
-
-[Study](study.py) contains the seed schedule and simulation or training parameters. [Per-seed results](results.csv) and [means and sample SDs](summary.csv) are checked in. The commands regenerate the outputs locally. No API keys or GPU required.
-
 ## How far does the cue have to drift?
 
 ![Mean utility plus or minus one across-seed SD](reliability.png)
@@ -56,4 +43,34 @@ The sweep holds cases, guesses and uniform hint draws fixed within seed. The ear
 
 **What does feedback buy?** The audit buys all first 400 calls, charges for them, then fits a new logistic model using those outcomes alone. It assumes each purchase reveals whether the source supplied missing proof and that the batch represents the next 3,600 cases. Without such feedback this comparison is unavailable. The oracle in the CSV has hidden state and serves only as an upper bound.
 
-Run `python sweep.py` after setup to regenerate [the paired sweep](sweep.csv) and figure. The CSV includes confidence-only and hint-only model variants. At 85% reliability and price .25, hint-only utility is .547, essentially tied with the two-feature policy. The cue deserves scrutiny before adding model complexity.
+Run `python sweep.py` after setup to regenerate [the paired sweep](sweep.csv) and figure. The hint-only **probability model** still uses confidence to price the gain from proof. In a separate acquisition rule, we replace the individual multiplier with its training mean among useful lookups. At 85% reliability and price .25 this gives .5472 utility versus .5469 for both features. Confidence remains part of the answer stage.
+
+## When should the audit happen?
+
+Suppose the cue is 85% reliable for the first 2,000 cases and 35% reliable for the next 2,000. A 400-case audit at the start has no way to observe the reversal.
+
+| Policy | Stable | Reversed throughout | Shift halfway |
+|---|---:|---:|---:|
+| Frozen |.547|.211|.426|
+| First 400 |.538|.537|.415|
+| 100 every 1,000 |.533|.535|.475|
+| 400 scattered |.530|.528|.449|
+
+These are ten-seed means at price .25, including every call. Scheduled audits refit on earlier audit labels only, in blocks of 100. Until two outcome classes are available the policy buys every lookup. The scheduled label budget is identical, but total calls can differ. Timing is favorable to the periodic rule here because a scheduled batch coincides with the shift.
+
+[Feedback results](feedback.csv) also compare initial budgets of 10, 25, 50, 100, 200, 400 and 800. In the reversed stream, mean utility rose from .483 at 10 to .539 at 200 and fell to .528 at 800. The CSV separates the post-audit interval and the final half from full-stream utility. Post-audit windows differ in length.
+
+## Reproduce on CPU
+
+From the repository root with Python 3.12 in a fresh virtual environment:
+
+```bash
+python -m pip install -r requirements.txt
+python -m unittest
+python study.py
+python report.py
+python sweep.py
+python feedback.py
+```
+
+[Study](study.py) contains the seed schedule and simulation or training parameters. [Per-seed results](results.csv) and [means and sample SDs](summary.csv) are checked in. The commands regenerate the outputs locally. No API keys or GPU required.

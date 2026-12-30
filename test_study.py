@@ -34,3 +34,18 @@ class Sweep(unittest.TestCase):
         self.assertEqual(audit(x, np.zeros(400, bool), .25).sum(), 400)
         with self.assertRaises(ValueError):
             audit(x, np.zeros(500, bool), .25)
+
+
+class Feedback(unittest.TestCase):
+    def test_paid_and_past_only(self):
+        from feedback import decisions
+        rng = np.random.default_rng(3)
+        x = rng.random((500, 2))
+        pay = np.arange(500) % 4 == 0
+        y = rng.random(500) < .4
+        a = decisions(x, y, pay, .25)
+        self.assertTrue(a[pay].all())
+        y[~pay] ^= True
+        np.testing.assert_array_equal(a, decisions(x, y, pay, .25))
+        y[300:] ^= True
+        np.testing.assert_array_equal(a[:300], decisions(x, y, pay, .25)[:300])

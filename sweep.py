@@ -55,14 +55,16 @@ if __name__ == '__main__':
     d.to_csv('sweep.csv', index=False)
     fig, axes = plt.subplots(1, 3, figsize=(13, 4.4), sharey=True, layout='constrained')
     for ax, cost in zip(axes, COSTS):
-        for method, color in zip(['learned','always','audit','random','score'],
+        for style, method, color in zip(['-','--','-.',':',(0,(4,2,1,2))],['learned','always','audit','random','score'],
                                  ['#0f766e','#dc6236','#4338ca','#9d577d','#6b7280']):
             g = d[(d.cost == cost) & (d.policy == method)].groupby('reliability').utility
             m, sd = g.mean(), g.std()
-            ax.plot(m.index, m, label=method, color=color)
+            ax.plot(m.index, m, label=method, color=color, linestyle=style)
             ax.fill_between(m.index, m-sd, m+sd, alpha=.11, color=color)
         ax.set(title=f'Price per call = {cost}', xlabel='Hint reliability')
         ax.spines[['top','right']].set_visible(False)
     axes[0].set_ylabel('Utility per case')
-    axes[0].legend(frameon=False, fontsize=8)
+    axes[2].legend(frameon=False, fontsize=9, loc='center left', bbox_to_anchor=(1, .5))
+    axes[1].axvspan(.65,.70,color='#e9ae45',alpha=.2)
+    axes[0].text(.5,.07,'Policies overlap near 0.66',ha='center',transform=axes[0].transAxes,fontsize=9)
     fig.savefig('reliability.png', dpi=160)
