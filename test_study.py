@@ -49,3 +49,13 @@ class Feedback(unittest.TestCase):
         np.testing.assert_array_equal(a, decisions(x, y, pay, .25))
         y[300:] ^= True
         np.testing.assert_array_equal(a[:300], decisions(x, y, pay, .25)[:300])
+
+    def test_timing_pairing(self):
+        from timing import trial, schedules
+        import pandas as pd
+        for mask in schedules(np.random.default_rng(0)).values():
+            self.assertEqual(mask.sum(), 400)
+        d = pd.DataFrame(trial(0, [2000])).set_index('policy')
+        ref = pd.read_csv('feedback.csv').query("seed==0 and scenario=='late_shift'").set_index('policy')
+        np.testing.assert_allclose(d.utility, ref.loc[d.index, 'utility'], atol=1e-12)
+        self.assertTrue((d.loc[['periodic','scattered'],'calls'] >= .1).all())

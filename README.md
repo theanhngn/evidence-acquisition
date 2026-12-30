@@ -60,6 +60,24 @@ These are ten-seed means at price .25, including every call. Scheduled audits re
 
 [Feedback results](feedback.csv) also compare initial budgets of 10, 25, 50, 100, 200, 400 and 800. In the reversed stream, mean utility rose from .483 at 10 to .539 at 200 and fell to .528 at 800. The CSV separates the post-audit interval and the final half from full-stream utility. Post-audit windows differ in length.
 
+## What if the hint changes just after an audit?
+
+Move the change from case 2,001 to 2,101. The same 400 scheduled labels now favor a different policy.
+
+| Cases before change | Periodic | Scattered | Frozen | Seeds where periodic beat scattered |
+|---:|---:|---:|---:|---:|
+| 1,000 | .4700 | .4481 | .3658 | 10/10 |
+| 1,100 | .4213 | .4480 | .3717 | 1/10 |
+| 2,000 | .4752 | .4493 | .4256 | 9/10 |
+| 2,100 | .4349 | .4511 | .4314 | 2/10 |
+| 3,100 | .4774 | .4808 | .4918 | 2/10 |
+
+![Full-stream utility and within-seed differences across 22 change points](timing.png)
+
+Every thousand cases the periodic policy audits the first hundred. A change after case 2,000 reaches the next refit at 2,101. One after 2,100 leaves 900 cases before the next audit even starts. At 3,100 the last batch has already ended. The frozen policy then has the highest mean utility of the three.
+
+[Replay the sweep](timing.py) · [All 660 policy runs](timing.csv). Within each seed, the 22 streams share the same cases, hint draws and audit positions. Hint reliability falls from .85 to .35. Utility includes all 4,000 cases at .25 per lookup. Moving the change also changes how long the policy spends under the new conditions. Compare policies at the same point along the horizontal axis. The lower panel shows the paired gap and individual seeds. The zero crossing depends on this simulator and refit schedule.
+
 ## Reproduce on CPU
 
 From the repository root with Python 3.12 in a fresh virtual environment:
@@ -71,6 +89,7 @@ python study.py
 python report.py
 python sweep.py
 python feedback.py
+python timing.py
 ```
 
 [Study](study.py) contains the seed schedule and simulation or training parameters. [Per-seed results](results.csv) and [means and sample SDs](summary.csv) are checked in. The commands regenerate the outputs locally. No API keys or GPU required.
