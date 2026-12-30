@@ -78,6 +78,29 @@ Every thousand cases the periodic policy audits the first hundred. A change afte
 
 [Replay the sweep](timing.py) · [All 660 policy runs](timing.csv). Within each seed, the 22 streams share the same cases, hint draws and audit positions. Hint reliability falls from .85 to .35. Utility includes all 4,000 cases at .25 per lookup. Moving the change also changes how long the policy spends under the new conditions. Compare policies at the same point along the horizontal axis. The lower panel shows the paired gap and individual seeds. The zero crossing depends on this simulator and refit schedule.
 
+## What does waiting for the same labels cost?
+
+At case 2,001 the hint becomes unreliable. Suppose the next 100 audits have already been paid for. How much does it matter when their results reach the model?
+
+I fixed the change point and ran two paired comparisons. **Move audit** shifts the third batch to later cases. **Hold labels** buys the original cases 2,001–2,100 on schedule and delays only when the model can learn from them. The other three batches start at cases 1, 1,001 and 3,001. A lookup can still supply evidence for the current decision immediately. Only training feedback waits.
+
+| Extra cases before feedback | Move audit | Hold labels |
+|---:|---:|---:|
+| 0 | .4752 | .4752 |
+| 100 | .4741 | .4732 |
+| 300 | .4710 | .4687 |
+| 500 | .4649 | .4641 |
+| 700 | .4580 | .4595 |
+| 900 | .4546 | .4546 |
+
+![Mean utility by delay and paired gains for each seed](delay.png)
+
+With no extra delay the first refit using those labels serves case 2,101. With 900 cases of delay it serves case 3,001. In **each of ten seeds** earlier feedback won in both comparisons. Holding the same labels cost .0206 mean utility per case over the whole stream, even though the lookup rate fell from 68.98% to 64.07%. The two endpoint means coincide to four decimals. Their individual seed results differ.
+
+The cleanest comparison is within the hold arm. It fixes the audited examples, their costs and the duration of the new regime. Subsequent discretionary purchases can change and all are charged. The move arm also changes which examples are purchased. These schedules are aligned to a known simulated shift. How to detect that shift with a limited budget remains open.
+
+[Protocol](delay.py) · [All ten delays and per-seed costs](delay.csv) · [Release and replay tests](test_delay.py)
+
 ## Reproduce on CPU
 
 From the repository root with Python 3.12 in a fresh virtual environment:
@@ -90,6 +113,7 @@ python report.py
 python sweep.py
 python feedback.py
 python timing.py
+python delay.py
 ```
 
 [Study](study.py) contains the seed schedule and simulation or training parameters. [Per-seed results](results.csv) and [means and sample SDs](summary.csv) are checked in. The commands regenerate the outputs locally. No API keys or GPU required.

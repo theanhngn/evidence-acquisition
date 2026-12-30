@@ -7,12 +7,16 @@ from sweep import fit, purchase, audit
 SIZES = [10, 25, 50, 100, 200, 400, 800]
 
 
-def decisions(x, useful, mask, price):
+def decisions(x, useful, mask, price, release=None):
     # Process in blocks. Only paid audit labels become training data.
+    if release is None:
+        release = np.arange(len(x)) + 1
+    if release.shape != mask.shape or (release <= np.arange(len(x))).any():
+        raise ValueError("Labels must arrive after their cases")
     calls = mask.copy()
     for start in range(0, len(x), 100):
         stop = start+100
-        ids = np.flatnonzero(mask[:start])
+        ids = np.flatnonzero(mask & (release <= start))
         if len(ids) == 0 or np.unique(useful[ids]).size < 2:
             calls[start:stop] = True
         else:
