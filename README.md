@@ -38,4 +38,22 @@ python report.py
 
 [Study](study.py) contains the seed schedule and simulation or training parameters. [Per-seed results](results.csv) and [means and sample SDs](summary.csv) are checked in. The commands regenerate the outputs locally. No API keys or GPU required.
 
-Independent exploratory experiment. Implementation and documentation developed with AI assistance.
+## How far does the cue have to drift?
+
+![Mean utility plus or minus one across-seed SD](reliability.png)
+
+At price .25 the frozen policy falls below always calling even when the hint is correct **65%** of the time. The crossover is bracketed by tested points, not estimated to an exact threshold.
+
+| Hint reliability | Frozen | Always | Random, same calls | Paid audit |
+|---|---:|---:|---:|---:|
+|85%|.547|.458|.360|.538|
+|70%|.474|.458|.367|.475|
+|65%|.450|.458|.369|.466|
+|50%|.378|.458|.377|.456|
+|15%|.211|.458|.392|.537|
+
+The sweep holds cases, guesses and uniform hint draws fixed within seed. The earlier reversal experiment resamples cases, which explains its slightly different endpoint. At price .05 the learned rule never beats always calling on this grid. At .50 the first tested win is at 45% reliability.
+
+**What does feedback buy?** The audit buys all first 400 calls, charges for them, then fits a new logistic model using those outcomes alone. It assumes each purchase reveals whether the source supplied missing proof and that the batch represents the next 3,600 cases. Without such feedback this comparison is unavailable. The oracle in the CSV has hidden state and serves only as an upper bound.
+
+Run `python sweep.py` after setup to regenerate [the paired sweep](sweep.csv) and figure. The CSV includes confidence-only and hint-only model variants. At 85% reliability and price .25, hint-only utility is .547, essentially tied with the two-feature policy. The cue deserves scrutiny before adding model complexity.
